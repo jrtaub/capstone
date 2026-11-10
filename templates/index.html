@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CivicPathAI</title>
+  <meta name="description" content="Federal education bills explained in plain English, with links to official sources.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">Civic<span>Path</span>AI</a>
+      <p class="tagline">Federal bills on schools and students, kindergarten through college, explained in plain English.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="search-card">
+      <form id="search-form" autocomplete="off">
+        <label for="bill-input">Ask about education bills in Congress</label>
+        <div class="search-row">
+          <input id="bill-input" name="q" placeholder="e.g. Is there a bill about free school lunches?" maxlength="500" required>
+          <button type="submit">Ask</button>
+        </div>
+        <p class="hint">Ask in your own words, or type a bill number like H.R. 1234.
+          Covers bills about education, students, and schools from kindergarten through college.
+          Searches current bills (2025–2026) unless you ask about earlier years, back to 1993.
+          Sources: Congress.gov and GovInfo.gov.</p>
+        <div class="examples" id="examples">
+          <button type="button" class="chip">Is there a bill about mandated school lunches?</button>
+          <button type="button" class="chip">Are there bills about student loan forgiveness?</button>
+          <button type="button" class="chip">What bills deal with teacher pay?</button>
+          <button type="button" class="chip">Has Congress tried to change Title IX for college sports?</button>
+          <button type="button" class="chip">Are there bills about cell phones in classrooms?</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="result" hidden></section>
+
+    <section class="recent">
+      <h2>Recently updated education bills</h2>
+      <ul id="recent-list" class="recent-list"><li class="muted">Loading from Congress.gov…</li></ul>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>CivicPathAI explanations are written by AI from official government sources and may contain mistakes.
+      Always check the official bill text linked with each explanation. CivicPathAI is nonpartisan and is not
+      affiliated with any government agency.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
