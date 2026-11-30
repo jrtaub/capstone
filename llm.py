@@ -106,7 +106,10 @@ class CentLLM:
         self.api_key = os.environ.get("CENT_API_KEY")
         if not self.api_key:
             raise LLMError("CENT_API_KEY is not set. See README.md.")
+        # Claude first. The portal lists it but sometimes answers "currently not supported";
+        # then CivicPathAI switches to the portal's main GPT model for the rest of the session.
         self.model = os.environ.get("CENT_MODEL", "claude-haiku-5-5")
+        self.fallback_model = os.environ.get("CENT_FALLBACK_MODEL", "gpt-6-luna")
         self.session = requests.Session()
 
     def _post(self, messages: list[dict], cache: bool) -> str:
@@ -129,6 +132,15 @@ class CentLLM:
             raise LLMError("The CENT API key was rejected. Check CENT_API_KEY in .env.")
         if resp.status_code == 429:
             raise LLMError("Today's 250-request limit on the CENT portal is used up. It resets tomorrow.")
+        if (
+            resp.status_code == 404
+            and "not supported" in resp.text
+            and self.fallback_model
+            and self.model != self.fallback_model
+        ):
+            print(f"CENT portal: {self.model} isn't available right now, using {self.fallback_model}.")
+            self.model = self.fallback_model
+            return self._post(messages, cache)
         if resp.status_code == 413:
             raise LLMError("This request was too long for the CENT portal.")
         if not resp.ok:

@@ -124,3 +124,34 @@ dl.glossary dd { margin: 0 0 10px; color: var(--muted); }
 @media (max-width: 480px) {
   .search-row { flex-direction: column; }
 }
+
+/* Question-box-only home page: the box sits in the middle until the first answer. */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; padding-top: 0; }
+body.has-result main { justify-content: flex-start; padding-top: 28px; }
+.search-card { background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.search-card form { width: 100%; }
+.search-card .brand { font-size: 2.4rem; }
+body.has-result .search-card .brand { font-size: 1.5rem; }
+.search-card input { padding: 14px 16px; border-radius: 999px; }
+.search-card button[type=submit] { border-radius: 999px; padding: 12px 24px; }
+.site-footer { text-align: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; padding-top: 0; }
+body.has-result main { justify-content: flex-start; padding-top: 28px; }
+.search-card { background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.search-card form { width: 100%; }
+.search-card .brand { font-size: 2.4rem; }
+body.has-result .search-card .brand { font-size: 1.5rem; }
+.search-card input { padding: 14px 16px; border-radius: 999px; }
+.search-card button[type=submit] { border-radius: 999px; padding: 12px 24px; }
+.site-footer { text-align: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.search-card input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent);
+}

@@ -1,7 +1,6 @@
 const form = document.getElementById("search-form");
 const input = document.getElementById("bill-input");
 const result = document.getElementById("result");
-const recentList = document.getElementById("recent-list");
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -87,6 +86,7 @@ async function run(url) {
   button.disabled = true;
   button.textContent = "Searching…";
   result.hidden = false;
+  document.body.classList.add("has-result");  // moves the question box from the middle to the top
   result.replaceChildren(el("p", { className: "muted", textContent: "Searching official government records and writing a plain-English answer. This can take up to a minute." }));
   result.scrollIntoView({ behavior: "smooth", block: "start" });
   try {
@@ -111,30 +111,3 @@ form.addEventListener("submit", (event) => {
 function ask(question) {
   run(`/api/ask?q=${encodeURIComponent(question)}`);
 }
-
-for (const chip of document.querySelectorAll("#examples .chip")) {
-  chip.addEventListener("click", () => { input.value = chip.textContent; ask(chip.textContent); });
-}
-
-async function loadRecent() {
-  try {
-    const resp = await fetch("/api/recent");
-    const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error);
-    if (!data.bills.length) {
-      recentList.replaceChildren(el("li", { className: "muted", textContent: "No recently updated education bills found." }));
-      return;
-    }
-    recentList.replaceChildren(...data.bills.map((b) => el("li", {},
-      el("button", { type: "button", onclick: () => run(`/api/explain?bill=${encodeURIComponent(b.id)}`) },
-        el("strong", { textContent: b.label }),
-        b.title,
-        el("span", { className: "action", textContent: `${b.action_date}: ${b.latest_action}` }),
-      ),
-    )));
-  } catch (err) {
-    recentList.replaceChildren(el("li", { className: "muted", textContent: `Could not load recent bills. ${err.message || ""}` }));
-  }
-}
-
-loadRecent();

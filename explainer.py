@@ -203,7 +203,8 @@ SEARCH_PLAN_SCHEMA = {
             "description": f"Which Congresses to search, as numbers from {OLDEST_CONGRESS} to {CURRENT_CONGRESS}. "
                            f"Use [{CURRENT_CONGRESS}] unless the question asks about the past, names an "
                            "older bill, or asks about any time ('ever', 'in the past few years'). "
-                           "Include every Congress that fits; for 'ever' or no clear time, use the last four.",
+                           f"Include every Congress that fits. If no time is mentioned, use [{CURRENT_CONGRESS}, {CURRENT_CONGRESS - 1}]; "
+                           "for 'ever', use the last four.",
         },
         "search_phrases": {
             "type": "array",
@@ -251,13 +252,14 @@ def answer_question(llm, question: str, candidates: list[dict]) -> dict:
         "properties": {
             "answer": {
                 "type": "string",
-                "description": "Two or three plain sentences directly answering the question. "
-                               "If none of the bills match, say so honestly.",
+                "description": "Two or three plain sentences directly answering the question. If no bill "
+                               "does exactly what was asked, say so honestly, then point to the closest related bills.",
             },
             "bills": {
                 "type": "array",
-                "description": "Only bills that are really about education, students, or schools (K through college) "
-                           "AND match the question, most relevant first. May be empty.",
+                "description": "Up to 5 bills about education, students, or schools (K through college) that relate to "
+                               "the question, most relevant first. Include close matches, not only exact ones. Empty only "
+                               "if none relate at all.",
                 "items": {
                     "type": "object",
                     "properties": {
@@ -285,8 +287,9 @@ def answer_question(llm, question: str, candidates: list[dict]) -> dict:
     }
     intro = (
         "A visitor asked the question below. These bills came from an official search of "
-        "federal legislation. Answer the question using only these bills. Leave out any that don't "
-        "really match, and any that only mention schools or students in passing. For bills from "
+        "federal legislation. Answer the question using only these bills. Include the bills that relate "
+        "to the question even if none does exactly what was asked, and explain how each relates. Leave out "
+        "bills that only mention schools or students in passing. For bills from "
         "earlier Congresses that never became law, say they expired without passing.\n\n"
         f"<question>{question}</question>"
     )
