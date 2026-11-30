@@ -150,8 +150,8 @@ st.markdown(
 with st.form("ask", clear_on_submit=False, border=False):
     left, right = st.columns([5, 1], vertical_alignment="bottom")
     question = left.text_input(
-        "Ask about education bills in Congress",
-        placeholder="Ask about an education bill…",
+        "Ask about any bil!",
+        placeholder="Ask about any bill!",
         label_visibility="collapsed",
         max_chars=500,
     )
