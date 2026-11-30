@@ -45,7 +45,7 @@ def recent():
 
 
 NO_MATCH = (
-    "I couldn't find a federal education bill about that. Try different words, mention a year, "
+    "I couldn't find a federal bill about that. Try different words, mention a year, "
     "or search every bill yourself on Congress.gov."
 )
 CONGRESS_SEARCH_LINK = {"label": "Search all bills on Congress.gov", "url": "https://www.congress.gov/search"}

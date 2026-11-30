@@ -19,6 +19,10 @@ API_BASE = "https://api.congress.gov/v3"
 GOVINFO_SEARCH = "https://api.govinfo.gov/search"
 CURRENT_CONGRESS = 119  # Jan 2025 - Jan 2027
 OLDEST_CONGRESS = 103  # GovInfo's bill collection starts in 1993
+# What CivicPathAI covers: "all" for every federal bill, or "education" for
+# bills about education, students, and schools from kindergarten through college.
+# Set CIVICPATH_FOCUS in .env (or Streamlit Secrets) to change it.
+FOCUS = os.environ.get("CIVICPATH_FOCUS", "all").strip().lower()
 POLICY_AREA = "Education"
 # CivicPathAI covers kindergarten through college. A bill outside the Education
 # policy area still counts if its official subjects or title mention one of
@@ -48,6 +52,8 @@ OFFICIAL_DOMAINS = {
     "www.senate.gov",
     "ed.gov",
     "www.ed.gov",
+    "usa.gov",
+    "www.usa.gov",
 }
 
 # Congress.gov API bill type -> (display label, congress.gov URL slug)
@@ -66,7 +72,9 @@ BILL_TYPES = {
 CIVIC_LINKS = [
     {"label": "Find your U.S. Representative", "url": "https://www.house.gov/representatives/find-your-representative"},
     {"label": "Contact your U.S. Senators", "url": "https://www.senate.gov/senators/senators-contact.htm"},
-    {"label": "U.S. Department of Education", "url": "https://www.ed.gov/"},
+    {"label": "U.S. Department of Education", "url": "https://www.ed.gov/"}
+    if FOCUS == "education"
+    else {"label": "Find the federal agency for a topic (USA.gov)", "url": "https://www.usa.gov/agency-index"},
     {"label": "How a bill becomes law (Congress.gov)", "url": "https://www.congress.gov/legislative-process"},
 ]
 
@@ -244,9 +252,12 @@ class CongressClient:
         }
 
     def get_bill(self, congress: int, bill_type: str, number: int) -> dict:
-        """Everything needed to explain one bill. Raises NotEducationBill if out of scope."""
+        """Everything needed to explain one bill.
+
+        In education-only mode, raises NotEducationBill for bills on other topics.
+        """
         detail = self.bill_detail(congress, bill_type, number)
-        if not self.is_education(congress, bill_type, number):
+        if FOCUS == "education" and not self.is_education(congress, bill_type, number):
             raise NotEducationBill((detail.get("policyArea") or {}).get("name"))
 
         latest_summary = self.latest_summary(congress, bill_type, number)

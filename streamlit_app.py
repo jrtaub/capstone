@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime
 import os
+from concurrent.futures import ThreadPoolExecutor
 
 import streamlit as st
 from dotenv import load_dotenv
@@ -30,7 +31,7 @@ QUESTIONS_PER_VISITOR = 15
 AI_REQUESTS_PER_DAY = 220
 SEARCH_LINK = {"label": "Search all bills on Congress.gov", "url": "https://www.congress.gov/search"}
 NO_MATCH = (
-    "I couldn't find a federal education bill about that. Try different words, mention a year, "
+    "I couldn't find a federal bill about that. Try different words, mention a year, "
     "or search every bill yourself on Congress.gov."
 )
 
@@ -70,12 +71,15 @@ def ask(question: str) -> dict:
     plan = plan_search(llm, question)
     if not plan["about_education"]:
         return {"answer": plan["off_topic_reply"], "bills": [], "links": [SEARCH_LINK]}
-    candidates = []
-    for found in congress.search(plan["search_phrases"], plan["congresses"]):
+    def safe_brief(found):
         try:
-            candidates.append(congress.brief(*found))
+            return congress.brief(*found)
         except CongressError:
-            pass
+            return None
+
+    # Look up all the bills at once instead of one after another.
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        candidates = [b for b in pool.map(safe_brief, congress.search(plan["search_phrases"], plan["congresses"])) if b]
     if not candidates:
         return {"answer": NO_MATCH, "bills": [], "links": [SEARCH_LINK]}
     result = answer_question(llm, question, candidates)

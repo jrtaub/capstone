@@ -12,17 +12,37 @@ from __future__ import annotations
 import json
 import re
 
-from congress import CURRENT_CONGRESS, OLDEST_CONGRESS, congress_years, html_to_text, ordinal
+from congress import CURRENT_CONGRESS, FOCUS, OLDEST_CONGRESS, congress_years, html_to_text, ordinal
 from llm import LLMError, _skeleton
 
-SYSTEM_PROMPT = """You are CivicPathAI, a nonpartisan guide that explains U.S. federal education \
-legislation to everyday people: parents, students, teachers, and voters.
+# What CivicPathAI covers, in the AI's instructions and in its checks of each question.
+SCOPES = {
+    "all": {
+        "intro": "explains U.S. federal legislation to everyday people",
+        "coverage": "CivicPathAI covers any bill or resolution in the U.S. Congress, on any topic: for "
+                    "example health care, taxes, the economy, education, immigration, the environment, "
+                    "veterans, technology, housing, and civil rights.",
+        "topic": "any U.S. federal bill, law, or policy topic Congress could act on",
+        "off_topic": "CivicPathAI answers questions about bills in the U.S. Congress",
+    },
+    "education": {
+        "intro": "explains U.S. federal education legislation to everyday people: parents, students, "
+                 "teachers, and voters",
+        "coverage": "CivicPathAI covers any bill about education, students, or schools from kindergarten "
+                    "through college. That includes K-12 schools, teachers and school staff, curriculum "
+                    "and testing, school safety, school meals, special education, school choice and "
+                    "charter schools, student privacy and civil rights (such as Title IX), career and "
+                    "technical education, community colleges, colleges and universities, college costs, "
+                    "financial aid, student loans, campus issues, and college athletes.",
+        "topic": "education, students, or schools anywhere from kindergarten through college",
+        "off_topic": "CivicPathAI covers education bills only",
+    },
+}
+SCOPE = SCOPES.get(FOCUS, SCOPES["all"])
 
-CivicPathAI covers any bill about education, students, or schools from kindergarten through \
-college. That includes K-12 schools, teachers and school staff, curriculum and testing, school \
-safety, school meals, special education, school choice and charter schools, student privacy and \
-civil rights (such as Title IX), career and technical education, community colleges, colleges and \
-universities, college costs, financial aid, student loans, campus issues, and college athletes.
+SYSTEM_PROMPT = f"""You are CivicPathAI, a nonpartisan guide that {SCOPE["intro"]}.
+
+{SCOPE["coverage"]}
 
 Your job is to translate a bill into plain English:
 - Write at about an 8th-grade reading level. Use short sentences and everyday words.
@@ -192,10 +212,11 @@ def explain_bill(llm, bill: dict) -> dict:
 SEARCH_PLAN_SCHEMA = {
     "type": "object",
     "properties": {
+        # Named "about_education" from when CivicPathAI covered education only; it now means
+        # "the question is within what CivicPathAI covers" (see SCOPES).
         "about_education": {
             "type": "boolean",
-            "description": "True if the question is about education, students, or schools anywhere from "
-                           "kindergarten through college, including any of the topics CivicPathAI covers.",
+            "description": f"True if the question is about {SCOPE['topic']}.",
         },
         "congresses": {
             "type": "array",
@@ -217,7 +238,7 @@ SEARCH_PLAN_SCHEMA = {
         },
         "off_topic_reply": {
             "type": "string",
-            "description": "If not about education, one friendly sentence saying CivicPathAI covers education bills only. Otherwise an empty string.",
+            "description": f"If not, one friendly sentence saying {SCOPE['off_topic']}. Otherwise an empty string.",
         },
     },
     "required": ["about_education", "congresses", "search_phrases", "off_topic_reply"],
@@ -230,8 +251,8 @@ def plan_search(llm, question: str) -> dict:
         f"{c}: {congress_years(c)}" for c in range(CURRENT_CONGRESS, OLDEST_CONGRESS - 1, -1)
     )
     prompt = (
-        "A visitor asked the question below. Decide whether it is about education, students, or "
-        "schools (kindergarten through college), and if so, choose phrases to search the full text "
+        f"A visitor asked the question below. Decide whether it is about {SCOPE['topic']}, "
+        "and if so, choose phrases to search the full text "
         f"of federal bills and which Congresses to search.\n\nCongress years: {eras}. "
         f"The current Congress is the {ordinal(CURRENT_CONGRESS)}.\n\n"
         f"<question>{question}</question>"
@@ -257,7 +278,7 @@ def answer_question(llm, question: str, candidates: list[dict]) -> dict:
             },
             "bills": {
                 "type": "array",
-                "description": "Up to 5 bills about education, students, or schools (K through college) that relate to "
+                "description": "Up to 5 bills that relate to "
                                "the question, most relevant first. Include close matches, not only exact ones. Empty only "
                                "if none relate at all.",
                 "items": {
@@ -289,7 +310,7 @@ def answer_question(llm, question: str, candidates: list[dict]) -> dict:
         "A visitor asked the question below. These bills came from an official search of "
         "federal legislation. Answer the question using only these bills. Include the bills that relate "
         "to the question even if none does exactly what was asked, and explain how each relates. Leave out "
-        "bills that only mention schools or students in passing. For bills from "
+        "bills that only mention the topic in passing. For bills from "
         "earlier Congresses that never became law, say they expired without passing.\n\n"
         f"<question>{question}</question>"
     )
