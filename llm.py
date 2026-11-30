@@ -103,7 +103,8 @@ class CentLLM:
     max_input_chars = 14_000
 
     def __init__(self):
-        self.api_key = os.environ.get("CENT_API_KEY")
+        # Spaces, line breaks or quote marks picked up when pasting the key are removed.
+        self.api_key = (os.environ.get("CENT_API_KEY") or "").strip().strip("\"'").strip()
         if not self.api_key:
             raise LLMError("CENT_API_KEY is not set. See README.md.")
         # Claude first. The portal lists it but sometimes answers "currently not supported";
@@ -129,7 +130,17 @@ class CentLLM:
         except requests.RequestException as e:
             raise LLMError(f"Could not reach the CENT portal: {e.__class__.__name__}") from e
         if resp.status_code in (401, 403):
-            raise LLMError("The CENT API key was rejected. Check CENT_API_KEY in .env.")
+            # Shown only in the server log, never on the page: helps spot a mis-pasted key.
+            print(f"CENT portal rejected the key ({resp.status_code}). Key length: {len(self.api_key)} characters.")
+            try:
+                reason = resp.json().get("error", "")
+            except ValueError:
+                reason = ""
+            raise LLMError(
+                "The CENT portal rejected the API key"
+                + (f" ({reason})" if reason else "")
+                + ". Check CENT_API_KEY in .env, or in Secrets on Streamlit Cloud."
+            )
         if resp.status_code == 429:
             raise LLMError("Today's 250-request limit on the CENT portal is used up. It resets tomorrow.")
         if (
