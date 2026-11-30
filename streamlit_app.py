@@ -146,7 +146,7 @@ def show_breakdown(data: dict) -> None:
 st.markdown(
     "<h1 style='text-align:center'>Civic<span style='color:#1f4e8c'>Path</span>AI</h1>",
     unsafe_allow_html=True,
-)
+) 
 with st.form("ask", clear_on_submit=False, border=False):
     left, right = st.columns([5, 1], vertical_alignment="bottom")
     question = left.text_input(
