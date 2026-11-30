@@ -1,0 +1,9 @@
+# Streamlit settings for CivicPathAI. Colors match the Flask site.
+[theme]
+primaryColor = "#1f4e8c"
+backgroundColor = "#f7f7f4"
+secondaryBackgroundColor = "#e8eef8"
+textColor = "#1d2330"
+
+[browser]
+gatherUsageStats = false
