@@ -15,7 +15,7 @@ import re
 from congress import CURRENT_CONGRESS, FOCUS, OLDEST_CONGRESS, congress_years, html_to_text, ordinal
 from llm import LLMError, _skeleton
 
-# What CivicPathAI covers, in the AI's instructions and in its checks of each question.
+
 SCOPES = {
     "all": {
         "intro": "explains U.S. federal legislation to everyday people",
@@ -147,7 +147,7 @@ def _build_prompt(bill: dict, llm) -> str:
     room = _room(llm, EXPLANATION_SCHEMA, *parts, closing)
 
     summary = html_to_text(bill["summary_html"]) if bill["summary_html"] else ""
-    # The official summary gets up to 60% of the space; the bill text gets the rest.
+    
     summary, summary_cut = _clip(summary, None if room is None else int(room * 0.6))
     if summary:
         parts.append(
@@ -203,7 +203,7 @@ PARTIAL_LIMITATION = (
 def explain_bill(llm, bill: dict) -> dict:
     prompt = _build_prompt(bill, llm)
     explanation = _ask(llm, prompt, EXPLANATION_SCHEMA, effort="medium")
-    # Make sure readers are told when the AI saw only part of the bill.
+    
     if PARTIAL_NOTE in prompt and not explanation["limitations"]:
         explanation["limitations"] = PARTIAL_LIMITATION
     return explanation
@@ -212,8 +212,7 @@ def explain_bill(llm, bill: dict) -> dict:
 SEARCH_PLAN_SCHEMA = {
     "type": "object",
     "properties": {
-        # Named "about_education" from when CivicPathAI covered education only; it now means
-        # "the question is within what CivicPathAI covers" (see SCOPES).
+       
         "about_education": {
             "type": "boolean",
             "description": f"True if the question is about {SCOPE['topic']}.",
@@ -315,7 +314,7 @@ def answer_question(llm, question: str, candidates: list[dict]) -> dict:
         f"<question>{question}</question>"
     )
     room = _room(llm, schema, intro)
-    # Each bill's summary gets an equal share of the space left after its other details.
+    
     per_bill = None if room is None else max(150, room // len(candidates) - 350)
     listing = []
     for c in candidates:

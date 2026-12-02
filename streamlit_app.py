@@ -12,21 +12,20 @@ from concurrent.futures import ThreadPoolExecutor
 import streamlit as st
 from dotenv import load_dotenv
 
-# Keys come from .env locally, or from the app's Secrets on Streamlit Cloud.
+
 load_dotenv(".env")
 try:
     for name in ("CONGRESS_API_KEY", "CENT_API_KEY", "CENT_MODEL", "ANTHROPIC_API_KEY", "AI_PROVIDER"):
         if name in st.secrets:
             os.environ.setdefault(name, str(st.secrets[name]))
 except FileNotFoundError:
-    pass  # no secrets file; .env is used instead
+    pass  
 
 from congress import CIVIC_LINKS, CURRENT_CONGRESS, CongressClient, CongressError, NotEducationBill, parse_bill_id  # noqa: E402
 from explainer import ExplainError, answer_question, explain_bill, plan_search  # noqa: E402
 from llm import LLMError, make_llm  # noqa: E402
 
-# The CENT key allows 250 AI requests a day for everyone combined. These limits
-# keep one visitor, or one busy day, from using it all up.
+
 QUESTIONS_PER_VISITOR = 15
 AI_REQUESTS_PER_DAY = 220
 SEARCH_LINK = {"label": "Search all bills on Congress.gov", "url": "https://www.congress.gov/search"}
@@ -63,7 +62,7 @@ def use_ai_requests(n: int) -> None:
     usage["count"] += n
 
 
-# Answers are saved for a day, so repeat questions don't use any AI requests.
+
 @st.cache_data(ttl=86_400, show_spinner=False)
 def ask(question: str) -> dict:
     congress, llm = services()
@@ -77,7 +76,7 @@ def ask(question: str) -> dict:
         except CongressError:
             return None
 
-    # Look up all the bills at once instead of one after another.
+    
     with ThreadPoolExecutor(max_workers=5) as pool:
         candidates = [b for b in pool.map(safe_brief, congress.search(plan["search_phrases"], plan["congresses"])) if b]
     if not candidates:
@@ -146,7 +145,7 @@ def show_breakdown(data: dict) -> None:
         st.warning(ex["limitations"])
 
 
-# ---- Page ----
+
 st.markdown(
     "<h1 style='text-align:center'>Civic<span style='color:#1f4e8c'>Path</span>AI</h1>",
     unsafe_allow_html=True,

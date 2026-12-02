@@ -26,7 +26,7 @@ app = Flask(__name__)
 congress = CongressClient()
 claude = make_llm()  # CENT portal or Anthropic API, depending on .env
 
-# Explanations are saved to disk so each bill version is only sent to Claude once.
+
 CACHE_DIR = Path(__file__).parent / "cache"
 CACHE_DIR.mkdir(exist_ok=True)
 
@@ -58,7 +58,7 @@ def ask():
     if not question:
         return jsonify({"error": "Type a question or a bill number."}), 400
 
-    # Someone typed a bill number: skip the search and explain that bill.
+    
     try:
         bill_type, number = parse_bill_id(question)
     except ValueError:
@@ -79,9 +79,7 @@ def ask():
             except CongressError:
                 return None
 
-        # Claude decides which of these are really about K-college education;
-        # a keyword filter here would drop bills like financial aid changes
-        # whose titles never say "school".
+        
         with ThreadPoolExecutor(max_workers=4) as pool:
             candidates = [b for b in pool.map(safe_brief, found) if b]
         if not candidates:
@@ -124,7 +122,7 @@ def explain_response(congress_num: int, bill_type: str, number: int):
     except CongressError as e:
         return jsonify({"error": str(e)}), 502
 
-    # Saved per AI option, so switching keys doesn't reuse the other option's explanations.
+    
     name = f"{type(claude).__name__}-{congress_num}-{bill_type}{number}-{bill['update_date']}"
     cache_file = CACHE_DIR / f"{name}.json".replace(":", "")
     if cache_file.exists():

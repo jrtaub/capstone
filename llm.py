@@ -99,16 +99,15 @@ class CentLLM:
     """Claude Haiku through the CENT IoT Portal (portal.app.cent-su.org)."""
 
     BASE_URL = "https://portal.app.cent-su.org"
-    # The portal allows about 4,000 tokens (4 characters each) per request.
+    
     max_input_chars = 14_000
 
     def __init__(self):
-        # Spaces, line breaks or quote marks picked up when pasting the key are removed.
+        
         self.api_key = (os.environ.get("CENT_API_KEY") or "").strip().strip("\"'").strip()
         if not self.api_key:
             raise LLMError("CENT_API_KEY is not set. See README.md.")
-        # Claude first. The portal lists it but sometimes answers "currently not supported";
-        # then CivicPathAI switches to the portal's main GPT model for the rest of the session.
+        
         self.model = os.environ.get("CENT_MODEL", "claude-haiku-5-5")
         self.fallback_model = os.environ.get("CENT_FALLBACK_MODEL", "gpt-6-luna")
         self.session = requests.Session()
@@ -164,7 +163,7 @@ class CentLLM:
         if isinstance(data, str):
             return data
         if isinstance(data, dict):
-            if data.get("choices"):  # OpenAI-style response
+            if data.get("choices"):  
                 return data["choices"][0].get("message", {}).get("content") or ""
             for key in ("response", "content", "text", "message", "answer"):
                 if isinstance(data.get(key), str):
@@ -178,7 +177,7 @@ class CentLLM:
             f"{json.dumps(_skeleton(schema), ensure_ascii=False)}"
         )
         messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
-        # A cached answer that can't be read is retried once, fresh.
+        
         for cache in (True, False):
             text = self._post(messages, cache)
             try:
@@ -193,7 +192,7 @@ class AnthropicLLM:
     """Claude Opus through the Anthropic API."""
 
     MODEL = "claude-opus-5-5"
-    max_input_chars = None  # Bills fit; congress.py already caps very long text.
+    max_input_chars = None  
 
     def __init__(self):
         import anthropic
@@ -213,7 +212,7 @@ class AnthropicLLM:
                     "effort": effort,
                     "format": {"type": "json_schema", "schema": schema},
                 },
-                # If a safety check declines, retry on Anthropic's recommended fallback model.
+                
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
             )

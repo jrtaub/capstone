@@ -17,17 +17,11 @@ import requests
 
 API_BASE = "https://api.congress.gov/v3"
 GOVINFO_SEARCH = "https://api.govinfo.gov/search"
-CURRENT_CONGRESS = 119  # Jan 2025 - Jan 2027
-OLDEST_CONGRESS = 103  # GovInfo's bill collection starts in 1993
-# What CivicPathAI covers: "all" for every federal bill, or "education" for
-# bills about education, students, and schools from kindergarten through college.
-# Set CIVICPATH_FOCUS in .env (or Streamlit Secrets) to change it.
+CURRENT_CONGRESS = 119 
+OLDEST_CONGRESS = 103  
 FOCUS = os.environ.get("CIVICPATH_FOCUS", "all").strip().lower()
 POLICY_AREA = "Education"
-# CivicPathAI covers kindergarten through college. A bill outside the Education
-# policy area still counts if its official subjects or title mention one of
-# these. School meal bills, for example, are usually filed under "Agriculture
-# and Food", and student loan bills often under "Taxation" or "Finance".
+
 EDUCATION_WORDS = re.compile(
     r"educat|school|student|pupil|teacher|educator|principal|classroom|curricul|"
     r"kindergarten|elementary|secondary|homeschool|charter|"
@@ -39,7 +33,7 @@ EDUCATION_WORDS = re.compile(
     re.IGNORECASE,
 )
 
-# Only links on these official U.S. government domains are ever shown or fetched.
+
 OFFICIAL_DOMAINS = {
     "congress.gov",
     "www.congress.gov",
@@ -56,7 +50,7 @@ OFFICIAL_DOMAINS = {
     "www.usa.gov",
 }
 
-# Congress.gov API bill type -> (display label, congress.gov URL slug)
+
 BILL_TYPES = {
     "hr": ("H.R.", "house-bill"),
     "s": ("S.", "senate-bill"),
@@ -68,7 +62,7 @@ BILL_TYPES = {
     "sconres": ("S.Con.Res.", "senate-concurrent-resolution"),
 }
 
-# Links shown with every bill so readers can follow up on their own.
+
 CIVIC_LINKS = [
     {"label": "Find your U.S. Representative", "url": "https://www.house.gov/representatives/find-your-representative"},
     {"label": "Contact your U.S. Senators", "url": "https://www.senate.gov/senators/senators-contact.htm"},
@@ -78,7 +72,7 @@ CIVIC_LINKS = [
     {"label": "How a bill becomes law (Congress.gov)", "url": "https://www.congress.gov/legislative-process"},
 ]
 
-MAX_BILL_TEXT_CHARS = 400_000  # roughly 100k tokens
+MAX_BILL_TEXT_CHARS = 400_000  
 
 
 class CongressError(Exception):
