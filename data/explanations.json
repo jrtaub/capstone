@@ -1,0 +1,46 @@
+{
+    "117-s2120": {
+        "bill_id": "117-s2120",
+        "title": "United States–Israel Artificial Intelligence Center Act",
+        "congress": 117,
+        "bill_type": "s",
+        "source_url": "https://www.congress.gov/bill/117th-congress/senate-bill/2120",
+        "explanation": {
+            "headline": "The bill would create a U.S.–Israel center to support joint research on artificial intelligence.",
+            "plain_summary": "The bill would require the Secretary of State to establish the United States–Israel Artificial Intelligence Center in the United States. The Secretary would consult with the Secretary of Commerce, the head of the National Science Foundation, and other relevant federal agencies.\n\nThe center would bring together colleges and private companies in the United States and Israel to strengthen research and development in areas such as machine learning, speech recognition, computer vision, and language processing. It would have to follow federal principles for using artificial intelligence.\n\nThe bill would allow the State Department and other relevant federal agencies to make cooperative agreements with Israel, if funding is available. The federal government could pay no more than half of the costs of those agreements. The bill would authorize $10 million per year for the center for fiscal years 2022 through 2026.",
+            "key_points": [
+                "The Secretary of State would have to establish the center in the United States.",
+                "The center would support joint U.S.–Israel research by colleges and private companies in listed artificial intelligence fields.",
+                "The center would have to follow federal principles for the use of artificial intelligence.",
+                "Federal agencies could make certain agreements with Israeli government bodies if funding is available, and the federal share could not exceed half the costs.",
+                "The bill would authorize $10 million for each fiscal year from 2022 through 2026."
+            ],
+            "who_it_affects": [
+                "U.S. colleges and universities — could take part in research cooperation.",
+                "U.S. private companies — could contribute expertise to the center's work.",
+                "Israeli colleges, companies, and government bodies — could take part in research and partnership activities.",
+                "The State Department and other federal agencies — would establish or support the center and could make agreements."
+            ],
+            "where_it_stands": "The bill was introduced in the Senate on June 17, 2021, read twice, and referred to the Senate Committee on Foreign Relations. The committee would be the next step for consideration. Introduction and referral do not mean the bill has passed or become law.",
+            "glossary": [
+                {
+                    "term": "Research and development",
+                    "meaning": "Work to study, create, or improve ideas, products, and technology."
+                },
+                {
+                    "term": "Cooperative agreement",
+                    "meaning": "A formal arrangement for groups to work together, often with federal support."
+                },
+                {
+                    "term": "Authorize an appropriation",
+                    "meaning": "Give legal permission for funding to be provided. It does not by itself mean the money has been provided."
+                },
+                {
+                    "term": "Fiscal year",
+                    "meaning": "A 12-month period used by the federal government for budgeting."
+                }
+            ],
+            "limitations": "The supplied material gives the bill's introduced text and its latest listed action, but no later status. It does not explain how the center would be run in practice."
+        }
+    }
+}

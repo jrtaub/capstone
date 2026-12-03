@@ -4,3 +4,4 @@ requests>=2.31
 python-dotenv>=1.0
 streamlit>=1.40
 pandas>=1.5
+pytest
