@@ -23,7 +23,8 @@ except FileNotFoundError:
 
 from congress import CIVIC_LINKS, CURRENT_CONGRESS, CongressClient, CongressError, NotEducationBill, parse_bill_id  # noqa: E402
 from explainer import ExplainError, answer_question, explain_bill, plan_search  # noqa: E402
-from llm import LLMError, make_llm  # noqa: E402
+from llm import LLMError, make_llm  
+from pipeline import save_bills, save_explanation
 
 
 QUESTIONS_PER_VISITOR = 15
@@ -175,20 +176,47 @@ try:
         except ValueError:
             pass
 
+    
     if view and view[0] == "question":
         if submitted:
             st.session_state.asked += 1
+
         if st.session_state.asked > QUESTIONS_PER_VISITOR:
             st.warning("You've reached the question limit for this visit. Please come back later.")
         else:
             with st.spinner("Searching official government records and writing a plain-English answer…"):
-                show_answer(ask(view[1]))
+                data = ask(view[1])
+
+                if data["bills"]:
+                    try:
+                        save_bills(data["bills"])
+                    except (OSError, ValueError) as e:
+                        st.warning(f"Results could not be saved: {e}")
+
+                show_answer(data)
 
     elif view and view[0] == "breakdown":
         _, congress_num, bill_id = view
+
         bill_type, number = parse_bill_id(bill_id)
+
         with st.spinner("Reading the official bill text…"):
-            show_breakdown(breakdown(congress_num, bill_type, number))
+            data = breakdown(
+                congress_num,
+                bill_type,
+                number
+            )
+
+            try:
+                save_explanation(data)
+            except (OSError, ValueError) as e:
+                st.warning(
+                    f"Explanation could not be saved: {e}"
+                )
+
+            show_breakdown(data)
+
+
 except DailyLimitReached:
     st.warning("CivicPathAI has answered as many questions as it can today. Please come back tomorrow.")
 except NotEducationBill as e:
