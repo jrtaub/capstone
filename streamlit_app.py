@@ -85,10 +85,14 @@ def ask(question: str) -> dict:
     result = answer_question(llm, question, candidates)
     by_id = {c["id"]: c for c in candidates}
     bills = [{**by_id[b["id"]], **b} for b in result["bills"] if b["id"] in by_id]
+    # Newest bills first: by date introduced, then by date of the latest action.
+    bills.sort(
+        key=lambda b: (b.get("introduced") or "", b["latest_action"].get("actionDate") or ""),
+        reverse=True,
+    )
     if not bills:
         return {"answer": NO_MATCH, "bills": [], "links": [SEARCH_LINK]}
     return {"answer": result["answer"], "bills": bills, "links": CIVIC_LINKS}
-
 
 @st.cache_data(ttl=86_400, show_spinner=False)
 def breakdown(congress_num: int, bill_type: str, number: int) -> dict:
